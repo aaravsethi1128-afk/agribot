@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#174b32">
+<meta name="description" content="Smart Agriculture Rover control dashboard">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>AgriBot — Smart Agriculture Rover</title>
+<style>
+:root{color-scheme:dark;--bg:#0d1913;--panel:#17271e;--line:#2a4434;--green:#35a66a;--muted:#a6b9aa;--red:#bd4141}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f2f7f3;font:15px system-ui, sans-serif}
+main{max-width:850px;margin:auto;padding:18px 14px 36px;display:grid;gap:14px}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.brand{display:flex;align-items:center;gap:11px}.logo{font-size:25px;background:#20583b;padding:10px;border-radius:14px}
+h1{font-size:19px;margin:0}small,.muted{color:var(--muted)}.status{font-size:12px;color:#8ee0a8}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:15px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.metric{font-size:25px;font-weight:750}.label{font-size:12px;color:var(--muted)}
+button{border:1px solid var(--line);background:#20362a;color:white;padding:11px 13px;border-radius:12px;font-weight:650;cursor:pointer}
+button.primary{background:#267a4c;border-color:#267a4c}button.stop{background:var(--red);border-color:var(--red);width:100%}
+button:focus-visible,input:focus-visible{outline:3px solid #8ee0a8;outline-offset:2px}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.selected{background:#267a4c;border-color:#267a4c}
+.joy-wrap{display:grid;place-items:center;padding:10px}
+#joy{width:min(230px,65vw);height:min(230px,65vw);border-radius:50%;position:relative;touch-action:none;user-select:none;background:radial-gradient(circle,#1a3023 0 28%,#213a2a 29% 62%,#17271e 63%);border:2px solid #45644f}
+#knob{position:absolute;width:72px;height:72px;border-radius:50%;background:#35a66a;border:3px solid #c7f4d5;left:50%;top:50%;transform:translate(-50%,-50%);box-shadow:0 5px 15px #0008;pointer-events:none}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+input[type=range]{width:100%;accent-color:#35a66a}
+.camera{min-height:130px;border-radius:13px;background:#10251a;display:grid;place-items:center;text-align:center;padding:16px}
+.log{font:12px ui-monospace,monospace;color:var(--muted);padding:6px 0;border-bottom:1px solid var(--line)}
+.note{font-size:12px;color:var(--muted);line-height:1.5}
+@media(min-width:650px){.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}}
+</style>
+</head>
+<body>
+<main>
+<header><div class="brand"><div class="logo">🌱</div><div><h1>AGRIBOT</h1><small>SMART AGRICULTURE ROVER</small></div></div><div class="status" id="status">● MOCK ONLINE</div></header>
+<section class="panel">
+ <div class="row"><b>Operating mode</b><small id="modeText">Manual control</small></div>
+ <div class="modes"><button id="manual" class="selected">🕹 Manual</button><button id="auto">⚙ Automatic</button></div>
+ <p class="note" id="modeHelp">Use the joystick to simulate rover movement.</p>
+</section>
+<section class="grid">
+ <div class="panel"><div class="label">SOIL MOISTURE</div><div class="metric" id="moisture">42%</div></div>
+ <div class="panel"><div class="label">WATER TANK</div><div class="metric" id="tank">85%</div></div>
+ <div class="panel"><div class="label">SEEDS SOWN</div><div class="metric" id="seeds">0</div></div>
+</section>
+<div class="two">
+<section class="panel">
+ <div class="row"><b>🕹 Virtual joystick</b><small>Touch & drag</small></div>
+ <div class="joy-wrap"><div id="joy" aria-label="Virtual joystick"><div id="knob"></div></div></div>
+ <div class="row"><span class="muted">Direction</span><b id="direction">STOP</b></div>
+ <p class="label">Speed limit: <b id="speedText">50%</b></p><input id="speed" type="range" min="15" max="100" value="50">
+ <button class="stop" id="estop">■ EMERGENCY STOP</button>
+</section>
+<section class="panel">
+ <b>🌾 Farming controls</b><p class="note">These actions are simulated until the ESP32 hardware is connected.</p>
+ <div class="actions"><button class="primary" id="sow">Sow seed</button><button class="primary" id="waterNow">Water now</button></div>
+ <hr style="border-color:var(--line);margin:16px 0">
+ <b>Soil sensor simulator</b><p class="label">Moisture: <span id="soilLabel">42%</span></p>
+ <input id="soil" type="range" min="0" max="100" value="42">
+ <div class="actions" style="margin-top:10px"><button id="dry">Dry preset</button><button id="wet">Wet preset</button></div>
+ <p class="note" id="soilAdvice">Soil is moderately moist.</p>
+</section>
+</div>
+<section class="panel">
+ <div class="row"><b>📷 Rover camera</b><small id="cameraStatus">NOT CONNECTED</small></div>
+ <div class="camera"><div><div style="font-size:34px">📷</div><b>Camera preview unavailable</b><p class="note">ESP32-CAM connection and stream URL required.</p></div></div>
+ <div class="actions" style="margin-top:10px"><button id="capture">Capture test</button><button id="disease">Disease check</button></div>
+ <p class="note" id="cameraNote">The disease-check feature is a placeholder. A real leaf image and a trained classifier are needed; results should be treated as screening, not a definitive diagnosis.</p>
+</section>
+<section class="panel">
+ <div class="row"><b>Activity log</b><button id="clear">Clear</button></div><div id="logs"><div class="log">Simulator initialized · hardware not connected</div></div>
+</section>
+<section class="panel">
+ <b>Wi-Fi hardware connection (future setup)</b>
+ <p class="note">The app is currently in mock mode. The ESP32 firmware and matching API endpoints must be installed before commands can control real motors, pump or servo. Do not enter a guessed IP address and assume it is connected.</p>
+ <label class="label" for="host">ESP32 address (example format only)</label>
+ <input id="host" placeholder="http://192.168.4.1" style="width:100%;padding:11px;margin:7px 0 10px;border-radius:10px;border:1px solid var(--line);background:#0d1913;color:white">
+ <button id="test" class="primary">Test connection</button> <span id="connectResult" class="note"></span>
+</section>
+<p class="note">Safety: test first with wheels lifted and the pump disconnected. Use low-voltage, protected power supplies, keep water away from exposed electronics, and have a teacher/adult check wiring. Emergency stop here is only a software mock until hardware firmware implements it.</p>
+</main>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);let mode='manual',moisture=42,tank=85,seeds=0,pointer=null,autoLoop=null;
+function log(s){let d=document.createElement('div');d.className='log';d.textContent=new Date().toLocaleTimeString()+' · '+s;$('logs').prepend(d);while($('logs').children.length>9)$('logs').lastChild.remove()}
+function update(){ $('moisture').textContent=moisture+'%';$('soilLabel').textContent=moisture+'%';$('soil').value=moisture;$('soilAdvice').textContent=moisture<30?'Dry soil: watering may be needed.':moisture<65?'Soil is moderately moist.':'Soil is sufficiently moist.';$('tank').textContent=tank+'%';}
+function stop(){pointer=null;$('knob').style.left='50%';$('knob').style.top='50%';$('direction').textContent='STOP'}
+function setMode(m){mode=m;stop();$('manual').classList.toggle('selected',m==='manual');$('auto').classList.toggle('selected',m==='auto');$('modeText').textContent=m==='manual'?'Manual control':'Automatic routine';$('modeHelp').textContent=m==='manual'?'Use the joystick to simulate rover movement.':'Mock routine: check soil and simulate watering if moisture is below 30%. Rover navigation is not implemented.';clearInterval(autoLoop);log(m==='auto'?'Automatic demo mode enabled':'Manual mode enabled');if(m==='auto'){autoLoop=setInterval(()=>{if(moisture<30&&tank>=5){log('Auto routine: dry soil detected');water()}else log('Auto routine: soil check complete; camera unavailable')},6000);if(moisture<30)water()}}
+function water(){if(tank<5){log('Tank low · watering skipped');return}tank=Math.max(0,tank-5);moisture=Math.min(100,moisture+15);update();log('Simulated pump activation')}
+$('manual').onclick=()=>setMode('manual');$('auto').onclick=()=>setMode('auto');
+$('speed').oninput=()=> $('speedText').textContent=$('speed').value+'%';
+$('soil').oninput=()=>{moisture=+$('soil').value;update()};
+$('dry').onclick=()=>{moisture=15;update();log('Dry soil preset')};$('wet').onclick=()=>{moisture=85;update();log('Wet soil preset')};
+$('sow').onclick=()=>{if(mode==='auto'){log('Switch to manual mode to test manual sowing');return}seeds++;$('seeds').textContent=seeds;log('Simulated seed dispensing')};
+$('waterNow').onclick=()=>{if(mode==='auto'){log('Manual watering disabled in automatic mode');return}water()};
+$('estop').onclick=()=>{setMode('manual');log('Emergency stop pressed · mock only')};
+$('capture').onclick=()=>log('Camera capture requested · no camera connected');$('disease').onclick=()=>log('Disease analysis unavailable · no image/classifier');
+$('clear').onclick=()=>{$('logs').innerHTML='';log('Log cleared')};
+const joy=$('joy'),knob=$('knob');
+function move(e){if(pointer===null||e.pointerId!==pointer||mode!=='manual')return;let r=joy.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),lim=r.width*.34,len=Math.hypot(dx,dy);if(len>lim){dx*=lim/len;dy*=lim/len}knob.style.left=`calc(50% + ${dx}px)`;knob.style.top=`calc(50% + ${dy}px)`;let x=dx/lim,y=-dy/lim;if(Math.hypot(x,y)<.18){$('direction').textContent='STOP';return}let a=Math.atan2(y,x)*180/Math.PI;let d=Math.abs(a)<22.5?'RIGHT':a>22.5&&a<67.5?'FORWARD + RIGHT':a>=67.5&&a<=112.5?'FORWARD':a>112.5&&a<157.5?'FORWARD + LEFT':Math.abs(a)>157.5?'BACKWARD':a< -112.5?'BACKWARD + LEFT':a< -67.5?'BACKWARD':'BACKWARD + RIGHT';$('direction').textContent=d}
+joy.onpointerdown=e=>{if(mode!=='manual')return;pointer=e.pointerId;joy.setPointerCapture(pointer);move(e)};joy.onpointermove=move;function release(e){if(pointer!==null&&(!e||e.pointerId===pointer))stop()}joy.onpointerup=release;joy.onpointercancel=release;joy.onlostpointercapture=release;
+$('test').onclick=async()=>{let host=$('host').value.trim().replace(/\/$/,'');if(!host){$('connectResult').textContent='Enter the ESP32 address after firmware setup.';return}try{let r=await fetch(host+'/status',{signal:AbortSignal.timeout(2500)});if(!r.ok)throw Error('HTTP '+r.status);$('connectResult').textContent='Status endpoint responded. Verify firmware compatibility before use.';log('Status endpoint responded')}catch(e){$('connectResult').textContent='Not connected: '+e.message;log('Connection test failed')}};
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+update();
+})();
+</script>
+</body></html>
